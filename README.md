@@ -1,5 +1,13 @@
 # Camunda BPM Hello World
 
+[![Maven Build](https://github.com/dboeckli/workflow-hello-world/actions/workflows/maven-build.yml/badge.svg)](https://github.com/dboeckli/workflow-hello-world/actions/workflows/maven-build.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=dboeckli_workflow-hello-world&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=dboeckli_workflow-hello-world)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=dboeckli_workflow-hello-world&metric=coverage)](https://sonarcloud.io/summary/new_code?id=dboeckli_workflow-hello-world)
+[![Maintainability Rating](https://sonarcloud.io/api/project_badges/measure?project=dboeckli_workflow-hello-world&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=dboeckli_workflow-hello-world)
+[![Reliability Rating](https://sonarcloud.io/api/project_badges/measure?project=dboeckli_workflow-hello-world&metric=reliability_rating)](https://sonarcloud.io/summary/new_code?id=dboeckli_workflow-hello-world)
+[![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=dboeckli_workflow-hello-world&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=dboeckli_workflow-hello-world)
+
 Camunda BPM **7.24** Hello World application (Java 25): a Spring Boot app that embeds the Camunda BPM
 engine. Under the context path `/bpm` it serves the Camunda webapp, a REST API and the actuator
 endpoints, authenticates users against LDAP (local OpenLDAP or Active Directory), calls the
@@ -66,6 +74,10 @@ Spring Boot 4 is not supported (also enforced by the Renovate rule "Stay on Spri
 Camunda artifacts are mirrored to Repsy (`https://repo.repsy.io/mvn/user08694146/maven-dboeckli`),
 see `<repositories>` in `pom.xml`.
 
+7.24.0 is the last artifact that could be obtained; it was uploaded to Repsy manually with a script
+from the local Maven repository, because newer 7.24.x patch releases (with Spring Boot 4 `-4` artifacts)
+are not publicly available.
+
 A sibling project takes a different route: it uses
 [CIB seven](https://github.com/cibseven/cibseven), an actively maintained fork of Camunda 7.24
 (coordinates `org.cibseven.bpm`), which supports Spring Boot 4. This repository deliberately stays on
@@ -108,18 +120,10 @@ The run configurations in `.run/` read their secrets from `src/main/conf/`: rena
 The sandbox is provisioned by the opencode-sandbox-kit and runs as a Docker container. It mounts this
 repo, starts the agent, and connects the IntelliJ, Kubernetes and Docker MCP servers.
 
-Allow the kit source (GitHub without cloning):
-
-```powershell
-sbx settings set kit.allowedSources --% "[\"docker.io/\",\"codeberg.org/dboeckli/\"]"
-```
-
 Start a new sandbox:
 
 ```powershell
-sbx run opencode `
-    --kit "git+https://codeberg.org/dboeckli/opencode-sandbox-kit.git#dir=opencode-agent" `
-    --template docker.io/domboeckli/sbx-opencode-tooling:latest `
+sbx run docker.io/domboeckli/sbx-opencode:latest `
     --skills=off `
     --static-mcp idea,k8s,docker `
     . `
