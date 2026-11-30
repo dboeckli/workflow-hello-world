@@ -241,8 +241,3 @@ kubectl run busybox-test --rm -it `
 ```
 
 Use the actuator endpoint to verify the application is healthy via NodePort **30081**.
-
-## Credits
-
-Many thanks to **John Thompson** ([@springframeworkguru](https://github.com/springframeworkguru), [springframework.guru](https://springframework.guru))
-for his excellent Spring Framework / Spring Boot courses on Udemy.
