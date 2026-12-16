@@ -22,7 +22,7 @@ ldapUi:
   enabled: true
   image:
     repository: dnknth/ldap-ui
-    tag: "0.15.11"
+    tag: "0.15.12"
     pullPolicy: IfNotPresent
   service:
     type: NodePort
