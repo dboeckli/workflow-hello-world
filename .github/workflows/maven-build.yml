@@ -38,14 +38,6 @@ jobs:
         with:
           shfmt-version: 3.15.0
 
-      - name: Add repsy server to settings.xml
-        run: |
-          sed -i '/<\/servers>/i \
-          <server>\
-            <id>repsy</id>\
-            <username>${env.REPSY_USERNAME}</username>\
-            <password>${env.REPSY_TOKEN}</password>\
-          </server>' $GITHUB_WORKSPACE/settings.xml
 
       - name: Verify Variables and Secrets
         env:
