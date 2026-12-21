@@ -67,6 +67,29 @@
             "enabled": false
         },
         {
+            "description": "Use Google Maven Central mirror to avoid Maven Central rate limiting (429/Package lookup failures) in Renovate",
+            "matchDatasources": [
+                "maven"
+            ],
+            "registryUrls": [
+                "https://maven-central.storage-download.googleapis.com/maven2/"
+            ]
+        },
+        {
+            "description": "Preserve Repsy/Camunda repositories for Camunda artifacts (broad Google mirror rule overrides pom registryUrls)",
+            "matchDatasources": [
+                "maven"
+            ],
+            "matchPackageNames": [
+                "org.camunda.*:*"
+            ],
+            "registryUrls": [
+                "https://maven-central.storage-download.googleapis.com/maven2/",
+                "https://repo.repsy.io/mvn/user08694146/maven-dboeckli/",
+                "https://artifacts.camunda.com/artifactory/public/"
+            ]
+        },
+        {
             "description": "Resolve ch.guru.springframework.apifirst Maven packages on GitHub Packages",
             "matchDatasources": [
                 "maven"
