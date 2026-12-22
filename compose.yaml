@@ -10,10 +10,10 @@ services:
       - 389:389
     healthcheck:
       test: [ "CMD", "ldapsearch", "-x", "-H", "ldap://localhost:389", "-D", "cn=admin,dc=example,dc=ch", "-w", "password", "-b", "dc=example,dc=ch" ]
-      interval: 30s
-      timeout: 10s
-      retries: 5
-      start_period: 20s
+      interval: 2s
+      timeout: 5s
+      retries: 15
+      start_period: 5s
     volumes:
       - './ldifs/init_org_tree.ldif:/opt/ldifs/init_org_tree.ldif:ro'
       - './ldifs/init_org_entries.ldif:/opt/ldifs/init_org_entries.ldif:ro'

@@ -110,6 +110,10 @@ The `Application` run configuration in `.run/` uses the `local` profile and need
 > Formatting is enforced at build time. Run both `spotless:apply` and `spring-javaformat:apply`
 > before committing if the build fails at the `validate` phase.
 
+Integration tests (`*IT`) start the services they need from `compose.yaml` via Testcontainers
+`ComposeContainer`; Docker with the Compose plugin (`docker compose`) must be available. The default
+`Application` run configuration still uses Spring Boot Docker Compose for local development.
+
 ## Sandbox (local dev environment)
 
 The sandbox is provisioned by the opencode-sandbox-kit and runs as a Docker container. It mounts this
