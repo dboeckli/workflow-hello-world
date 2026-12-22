@@ -88,16 +88,11 @@ automatically when the app boots.
 
 ## Profiles
 
-|         Profile          |    Database    |       LDAP       |                Notes                |
-|--------------------------|----------------|------------------|-------------------------------------|
-| `local`                  | H2 (in-memory) | local OpenLDAP   | default; Docker Compose auto-start  |
-| `local_active_directory` | H2 (in-memory) | Active Directory | requires `src/main/conf/local.conf` |
-| `ci`                     | PostgreSQL     | LDAP             | requires `src/main/conf/ci.conf`    |
-| `ci_active_directory`    | PostgreSQL     | Active Directory | requires `src/main/conf/ci.conf`    |
+| Profile |    Database    |      LDAP      |               Notes                |
+|---------|----------------|----------------|------------------------------------|
+| `local` | H2 (in-memory) | local OpenLDAP | default; Docker Compose auto-start |
 
-The run configurations in `.run/` read their secrets from `src/main/conf/`: rename
-`changeme-local.conf` to `local.conf` and `changeme-ci.conf` to `ci.conf`, then fill in the passwords
-(`local.conf` needs `ldap.password`; `ci.conf` needs `camunda.db.password` and `ldap.password`).
+The `Application` run configuration in `.run/` uses the `local` profile and needs no env file.
 
 ## Build & Test
 

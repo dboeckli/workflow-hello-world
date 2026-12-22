@@ -1,7 +1,6 @@
 services:
   ldap:
     image: vegardit/openldap:2.6.10
-    container_name: ldap
     environment:
       LDAP_INIT_ORG_DN: dc=example,dc=ch
       LDAP_INIT_ORG_NAME: "Example, Inc"
@@ -23,7 +22,6 @@ services:
   # web UI to browse the LDAP directory (dev only), see https://github.com/dnknth/ldap-ui
   ldap-ui:
     image: dnknth/ldap-ui:0.15.12
-    container_name: ldap-ui
     environment:
       LDAP_URL: ldap://ldap:389/
       BASE_DN: dc=example,dc=ch
@@ -42,7 +40,6 @@ services:
       start_period: 20s
 
   apifirst-server-jpa:
-    container_name: apifirst-server-jpa
     image: domboeckli/apifirst-server-jpa:0.0.1-snapshot
     pull_policy: always
     environment:
@@ -55,7 +52,6 @@ services:
 
   busybox:
     image: busybox:1.38.0
-    container_name: busybox
     depends_on:
       apifirst-server-jpa:
         condition: service_started
