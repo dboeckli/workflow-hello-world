@@ -3,6 +3,7 @@ package ch.bpm.workflow.example.bpm;
 import ch.bpm.workflow.example.common.bpm.WorkflowException;
 import ch.bpm.workflow.example.common.bpm.variable.token.TokenStatus;
 import ch.bpm.workflow.example.common.bpm.variable.token.TokenVariable;
+import ch.bpm.workflow.example.util.ComposeTestSupport;
 import ch.bpm.workflow.example.util.config.TestCamundaClientConfiguration;
 import lombok.extern.slf4j.Slf4j;
 import org.camunda.bpm.engine.ProcessEngine;
@@ -17,11 +18,16 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.util.TestSocketUtils;
+import org.testcontainers.containers.ComposeContainer;
+import org.testcontainers.containers.wait.strategy.Wait;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
 
 import javax.sql.DataSource;
 import java.util.Map;
@@ -41,14 +47,23 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 @TestPropertySource(properties = { "camunda.bpm.job-execution.enabled=false",
         "camunda.bpm.generate-unique-process-engine-name=true",
         "camunda.bpm.generate-unique-process-application-name=true", "spring.datasource.generate-unique-name=true",
-        "spring.datasource.hikari.jdbc-url=jdbc:h2:mem:WorkflowTestBPM;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE" })
+        "spring.datasource.hikari.jdbc-url=jdbc:h2:mem:WorkflowBPMIT;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE" })
 @Deployment(resources = "process.bpmn")
+@Testcontainers
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 @Slf4j
 @ActiveProfiles(value = "local")
 @Import(TestCamundaClientConfiguration.class)
-@SuppressWarnings("java:S3577") // Suppress "Test class names should end with 'Test' or
-                                // 'Tests'"
-class WorkflowTestBPM {
+class WorkflowBPMIT {
+
+    @Container
+    static final ComposeContainer COMPOSE_CONTAINER = ComposeTestSupport.composeContainer(WorkflowBPMIT.class)
+        .withServices(ComposeTestSupport.LDAP_SERVICE, ComposeTestSupport.APIFIRST_SERVICE)
+        .withExposedService(ComposeTestSupport.LDAP_SERVICE, ComposeTestSupport.LDAP_PORT, Wait.forHealthcheck())
+        .withExposedService(ComposeTestSupport.APIFIRST_SERVICE, ComposeTestSupport.APIFIRST_PORT,
+                Wait.forHttp("/actuator/health/readiness")
+                    .forPort(ComposeTestSupport.APIFIRST_PORT)
+                    .forStatusCode(200));
 
     @LocalServerPort
     private int localServerPort;
@@ -81,6 +96,8 @@ class WorkflowTestBPM {
         int randomPort = TestSocketUtils.findAvailableTcpPort();
         log.info("### Reserving randomPort: " + randomPort);
         registry.add("server.port", () -> randomPort);
+        ComposeTestSupport.registerLdapProperties(registry, COMPOSE_CONTAINER);
+        ComposeTestSupport.registerApifirstProperties(registry, COMPOSE_CONTAINER);
     }
 
     @Test
@@ -221,8 +238,8 @@ class WorkflowTestBPM {
 
     private boolean isTokenRunning(ProcessInstance processInstance) {
         TokenVariable currentTokenVariable = this.getTokenVariable(processInstance);
-        log.info("Current status: {}", currentTokenVariable.getStatus());
-        return currentTokenVariable.getStatus() == RUNNING;
+        log.info("Current status: {}", currentTokenVariable == null ? null : currentTokenVariable.getStatus());
+        return currentTokenVariable != null && currentTokenVariable.getStatus() == RUNNING;
     }
 
     private void assertWaitingAtSayHello(ProcessInstance processInstance) {
