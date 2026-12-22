@@ -88,16 +88,11 @@ automatically when the app boots.
 
 ## Profiles
 
-|         Profile          |    Database    |       LDAP       |                Notes                |
-|--------------------------|----------------|------------------|-------------------------------------|
-| `local`                  | H2 (in-memory) | local OpenLDAP   | default; Docker Compose auto-start  |
-| `local_active_directory` | H2 (in-memory) | Active Directory | requires `src/main/conf/local.conf` |
-| `ci`                     | PostgreSQL     | LDAP             | requires `src/main/conf/ci.conf`    |
-| `ci_active_directory`    | PostgreSQL     | Active Directory | requires `src/main/conf/ci.conf`    |
+| Profile |    Database    |      LDAP      |               Notes                |
+|---------|----------------|----------------|------------------------------------|
+| `local` | H2 (in-memory) | local OpenLDAP | default; Docker Compose auto-start |
 
-The run configurations in `.run/` read their secrets from `src/main/conf/`: rename
-`changeme-local.conf` to `local.conf` and `changeme-ci.conf` to `ci.conf`, then fill in the passwords
-(`local.conf` needs `ldap.password`; `ci.conf` needs `camunda.db.password` and `ldap.password`).
+The `Application` run configuration in `.run/` uses the `local` profile and needs no env file.
 
 ## Build & Test
 
@@ -114,6 +109,10 @@ The run configurations in `.run/` read their secrets from `src/main/conf/`: rena
 
 > Formatting is enforced at build time. Run both `spotless:apply` and `spring-javaformat:apply`
 > before committing if the build fails at the `validate` phase.
+
+Integration tests (`*IT`) start the services they need from `compose.yaml` via Testcontainers
+`ComposeContainer`; Docker with the Compose plugin (`docker compose`) must be available. The default
+`Application` run configuration still uses Spring Boot Docker Compose for local development.
 
 ## Sandbox (local dev environment)
 

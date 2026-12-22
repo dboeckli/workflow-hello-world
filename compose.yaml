@@ -1,7 +1,6 @@
 services:
   ldap:
     image: vegardit/openldap:2.6.10
-    container_name: ldap
     environment:
       LDAP_INIT_ORG_DN: dc=example,dc=ch
       LDAP_INIT_ORG_NAME: "Example, Inc"
@@ -11,10 +10,10 @@ services:
       - 389:389
     healthcheck:
       test: [ "CMD", "ldapsearch", "-x", "-H", "ldap://localhost:389", "-D", "cn=admin,dc=example,dc=ch", "-w", "password", "-b", "dc=example,dc=ch" ]
-      interval: 30s
-      timeout: 10s
-      retries: 5
-      start_period: 20s
+      interval: 2s
+      timeout: 5s
+      retries: 15
+      start_period: 5s
     volumes:
       - './ldifs/init_org_tree.ldif:/opt/ldifs/init_org_tree.ldif:ro'
       - './ldifs/init_org_entries.ldif:/opt/ldifs/init_org_entries.ldif:ro'
@@ -23,7 +22,6 @@ services:
   # web UI to browse the LDAP directory (dev only), see https://github.com/dnknth/ldap-ui
   ldap-ui:
     image: dnknth/ldap-ui:0.15.12
-    container_name: ldap-ui
     environment:
       LDAP_URL: ldap://ldap:389/
       BASE_DN: dc=example,dc=ch
@@ -42,7 +40,6 @@ services:
       start_period: 20s
 
   apifirst-server-jpa:
-    container_name: apifirst-server-jpa
     image: domboeckli/apifirst-server-jpa:0.0.1-snapshot
     pull_policy: always
     environment:
@@ -55,7 +52,6 @@ services:
 
   busybox:
     image: busybox:1.38.0
-    container_name: busybox
     depends_on:
       apifirst-server-jpa:
         condition: service_started

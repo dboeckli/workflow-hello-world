@@ -8,14 +8,6 @@ spring:
       base-dn: "dc=example,dc=ch"
       port: 0
 
-  docker:
-    compose:
-      enabled: false
-      stop:
-        command: down
-      skip:
-        in-tests: true
-
 server:
   servlet:
     context-path: /bpm

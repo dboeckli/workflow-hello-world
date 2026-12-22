@@ -21,9 +21,6 @@ public class TestClassOrderer implements ClassOrderer {
         else if (className.endsWith("IT")) {
             return 2;
         }
-        else if (className.endsWith("BPM")) {
-            return 3;
-        }
         else {
             return 999;
         }
