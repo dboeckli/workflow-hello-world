@@ -9,8 +9,9 @@ import org.json.JSONException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.annotation.DirtiesContext;
@@ -18,6 +19,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.TestPropertySource;
+import org.springframework.web.client.RestClient;
 import org.testcontainers.containers.ComposeContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.junit.jupiter.Container;
@@ -50,21 +52,33 @@ class CamundaRestApiIT {
         ComposeTestSupport.registerLdapProperties(registry, COMPOSE_CONTAINER);
     }
 
+    @LocalServerPort
+    private int port;
+
+    @Value("${server.servlet.context-path:}")
+    private String contextPath;
+
     @Autowired
-    private TestRestTemplate restTemplate;
+    private RestClient.Builder restClientBuilder;
+
+    private RestClient restClient;
 
     @Autowired
     ProcessEngine processEngine;
 
     @BeforeEach
     void setUp() {
+        restClient = restClientBuilder.build();
         init(processEngine);
         log.info("### ProcessEngine started: {}", processEngine.getName());
     }
 
     @Test
     void getEngineInfo() throws JSONException {
-        ResponseEntity<String> response = restTemplate.getForEntity("/engine-rest/engine", String.class);
+        ResponseEntity<String> response = restClient.get()
+            .uri("http://localhost:" + port + contextPath + "/engine-rest/engine")
+            .retrieve()
+            .toEntity(String.class);
 
         log.info("######### Engine info: {}", response.getBody());
 
