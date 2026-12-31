@@ -4,15 +4,14 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.actuate.health.Health;
 import org.springframework.boot.actuate.health.HealthIndicator;
-import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.stereotype.Component;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 
 @Component
 @Slf4j
 public class ApifirstJpaHealthIndicator implements HealthIndicator {
 
-    private final RestTemplate restTemplate;
+    private final RestClient restClient;
 
     private final String authServerUrl;
 
@@ -21,7 +20,7 @@ public class ApifirstJpaHealthIndicator implements HealthIndicator {
             @Value("${application.apifirst-server-jpa.port}") String port,
             @Value("${application.apifirst-server-jpa.context}") String context) {
 
-        this.restTemplate = new RestTemplateBuilder().build();
+        this.restClient = RestClient.builder().build();
 
         String url = protocol + "://" + host + ":" + port;
         if (context.equals("/") || context.isEmpty()) {
@@ -35,7 +34,7 @@ public class ApifirstJpaHealthIndicator implements HealthIndicator {
     @Override
     public Health health() {
         try {
-            String response = restTemplate.getForObject(authServerUrl + "/actuator/health", String.class);
+            String response = restClient.get().uri(authServerUrl + "/actuator/health").retrieve().body(String.class);
             if (response != null && response.contains("\"status\":\"UP\"")) {
                 return Health.up().build();
             }
